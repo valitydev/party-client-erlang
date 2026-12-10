@@ -4,6 +4,7 @@
 -export([compute_provider_terminal_terms/6]).
 -export([compute_globals/4]).
 -export([compute_routing_ruleset/5]).
+-export([compute_routing/5]).
 -export([compute_payment_institution/5]).
 -export([compute_terms/5]).
 
@@ -29,6 +30,7 @@
 -type globals() :: dmsl_domain_thrift:'Globals'().
 -type routing_ruleset_ref() :: dmsl_domain_thrift:'RoutingRulesetRef'().
 -type routing_ruleset() :: dmsl_domain_thrift:'RoutingRuleset'().
+-type computed_routing_ruleset() :: dmsl_payproc_thrift:'ComputedRoutingRuleset'().
 -type payment_institution() :: dmsl_domain_thrift:'PaymentInstitution'().
 -type payment_institution_ref() :: dmsl_domain_thrift:'PaymentInstitutionRef'().
 -type term_set() :: dmsl_domain_thrift:'TermSet'().
@@ -72,6 +74,7 @@
 -type provision_term_set_undef() :: dmsl_payproc_thrift:'ProvisionTermSetUndefined'().
 -type globals_not_found() :: dmsl_payproc_thrift:'GlobalsNotFound'().
 -type ruleset_not_found() :: dmsl_payproc_thrift:'RuleSetNotFound'().
+-type ruleset_misconfigured() :: dmsl_payproc_thrift:'RuleSetMisconfigured'().
 
 %% Client types
 
@@ -122,6 +125,16 @@ compute_globals(DomainRevision, Varset, Client, Context) ->
     Error :: ruleset_not_found().
 compute_routing_ruleset(Ref, DomainRevision, Varset, Client, Context) ->
     call('ComputeRoutingRuleset', [Ref, DomainRevision, Varset], Client, Context).
+
+-spec compute_routing(Ref, DomainRevision, Varset, client(), context()) ->
+    result(computed_routing_ruleset(), Error)
+when
+    Ref :: routing_ruleset_ref(),
+    DomainRevision :: domain_revision(),
+    Varset :: varset(),
+    Error :: ruleset_not_found() | ruleset_misconfigured().
+compute_routing(Ref, DomainRevision, Varset, Client, Context) ->
+    call('ComputeRouting', [Ref, DomainRevision, Varset], Client, Context).
 
 -spec compute_payment_institution(Ref, DomainRevision, Varset, client(), context()) ->
     result(payment_institution(), Error)
